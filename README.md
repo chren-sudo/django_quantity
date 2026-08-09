@@ -60,11 +60,11 @@
 | Web 框架 | Django 5.2 LTS 系列 |
 | 开发语言 | Python 3，当前已在 Python 3.13 验证 |
 | 页面渲染 | Django Templates + 原生 HTML/CSS/JavaScript |
-| 默认数据库 | SQLite |
-| 可选数据库 | MySQL |
+| 主数据库 | MySQL 8.0+（当前已在 MySQL 9.5 验证） |
 | Excel | openpyxl |
 | 旧密码兼容 | bcrypt |
-| 旧库迁移 | PyMySQL |
+| MySQL 驱动 | PyMySQL |
+| 环境变量 | python-dotenv |
 | 用户认证 | Django Session + Permission + Group |
 
 ### 2.2 请求流程
@@ -78,7 +78,7 @@ Django URL 路由
   ↓
 业务 View / Form / Service
   ↓
-Django ORM → SQLite 或 MySQL
+Django ORM → MySQL
   ↓
 Django Template 渲染 HTML
 ```
@@ -100,9 +100,9 @@ django_quantity/
 ├── static/                    # CSS、JavaScript、站点图标
 ├── system_management/         # 内嵌后台、操作日志、登录日志和在线用户
 ├── templates/                 # Django HTML 模板
+├── .env.example               # 本地环境变量模板，可复制为 .env
 ├── .gitignore                 # Git 忽略规则
 ├── .venv/                     # 本机 Python 虚拟环境，不应提交到 Git
-├── db.sqlite3                 # 本地 SQLite 数据库，不应提交到 Git
 ├── LICENSE                    # 项目许可证
 ├── manage.py                  # Django 命令入口
 ├── README.md                  # 项目说明
@@ -198,14 +198,15 @@ django_quantity/
 - macOS、Linux 或 Windows；
 - Python 3.11～3.13，当前项目在 Python 3.13 验证；
 - pip；
-- 本地开发默认不需要安装 MySQL；
-- 需要迁移旧数据时，旧 MySQL 服务必须可访问。
+- MySQL 8.0 或更高版本，且本地 MySQL 服务已启动；
+- 需要迁移旧系统数据时，旧 MySQL 服务也必须可访问。
 
 当前 Python 依赖：
 
 ```text
 Django >= 5.2.16, < 5.3
 PyMySQL >= 1.1, < 2
+python-dotenv >= 1.0, < 2
 openpyxl >= 3.1, < 4
 bcrypt >= 4, < 5
 ```
@@ -242,7 +243,26 @@ Windows PowerShell：
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-### 7.4 初始化数据库
+### 7.4 配置 MySQL
+
+先复制环境变量模板：
+
+```bash
+cp .env.example .env
+```
+
+编辑 `.env`，填写本机 MySQL 的数据库名、账号和密码。`.env` 已被 Git 忽略，不要把真实密码提交到代码仓库。
+
+首次安装时创建数据库：
+
+```bash
+mysql --host=127.0.0.1 --port=3306 --user=root --password \
+  --execute="CREATE DATABASE IF NOT EXISTS django_quantity CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"
+```
+
+命令会交互询问 MySQL 密码，不会把密码写入终端历史。macOS 官方安装包如果没有把 MySQL 加入 `PATH`，可将上面的 `mysql` 换成 `/usr/local/mysql/bin/mysql`。
+
+### 7.5 初始化数据库
 
 ```bash
 .venv/bin/python manage.py migrate
@@ -250,7 +270,7 @@ Windows PowerShell：
 
 `migrate` 会根据 Django 迁移文件创建或升级数据库表。重复执行是安全的，只会应用尚未执行的迁移。
 
-### 7.5 同步已存在角色的权限
+### 7.6 同步已存在角色的权限
 
 ```bash
 .venv/bin/python manage.py sync_role_permissions
@@ -258,7 +278,7 @@ Windows PowerShell：
 
 该命令会同步系统中已经存在的标准角色，不会自动创建所有角色。
 
-### 7.6 可选：创建本地演示数据
+### 7.7 可选：创建本地演示数据
 
 ```bash
 .venv/bin/python manage.py seed_demo
@@ -268,7 +288,7 @@ Windows PowerShell：
 
 > 严禁在正式生产环境执行 `seed_demo`，否则会产生使用公开密码的演示账号。
 
-### 7.7 启动开发服务器
+### 7.8 启动开发服务器
 
 ```bash
 .venv/bin/python manage.py runserver 127.0.0.1:8000
@@ -359,16 +379,15 @@ Windows PowerShell：
 
 ## 十一、环境变量与配置
 
-项目通过操作系统环境变量读取敏感配置。项目没有自动加载 `.env` 文件；如需使用 `.env`，应由部署工具负责加载，或在启动命令前手动 `export`。
+项目会自动加载项目根目录中的 `.env`，操作系统中已设置的同名环境变量优先级更高。首次运行可复制 `.env.example`，再填写本机配置；`.env` 含敏感信息，已被 Git 忽略，禁止提交。
 
 | 环境变量 | 默认值 | 说明 |
 |---|---|---|
 | `DJANGO_SECRET_KEY` | 本地开发密钥 | 正式环境必须设置为随机长字符串 |
 | `DJANGO_DEBUG` | `1` | `1` 开启调试；正式环境设为 `0` |
 | `DJANGO_ALLOWED_HOSTS` | `127.0.0.1,localhost` | 逗号分隔的允许域名或 IP |
-| `DATABASE_URL` | 空 | 以 `mysql://` 开头时启用 MySQL 配置分支 |
-| `DB_NAME` | `quantity` | Django 主数据库名称 |
-| `DB_USER` | `quantity` | Django 主数据库用户 |
+| `DB_NAME` | `django_quantity` | Django 主数据库名称 |
+| `DB_USER` | `root` | Django 主数据库用户；生产环境建议改用专用低权限账号 |
 | `DB_PASSWORD` | 空 | Django 主数据库密码 |
 | `DB_HOST` | `127.0.0.1` | Django 主数据库地址 |
 | `DB_PORT` | `3306` | Django 主数据库端口 |
@@ -378,56 +397,43 @@ Windows PowerShell：
 | `LEGACY_MYSQL_USER` | `root` | 旧版数据库用户 |
 | `LEGACY_MYSQL_PASSWORD` | 未设置 | 旧版数据库密码；未设置时命令会安全地交互询问 |
 
-本地启动示例：
+本地 `.env` 示例：
 
-```bash
-export DJANGO_DEBUG=1
-export DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
-.venv/bin/python manage.py runserver 127.0.0.1:8000
+```dotenv
+DJANGO_DEBUG=1
+DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
+DB_NAME=django_quantity
+DB_USER=root
+DB_PASSWORD=请替换为本机MySQL密码
+DB_HOST=127.0.0.1
+DB_PORT=3306
 ```
 
 ## 十二、数据库说明
 
-### 12.1 默认 SQLite
+### 12.1 MySQL 主数据库
 
-没有设置 `DATABASE_URL`，或它不以 `mysql://` 开头时，项目使用：
+当前项目只使用 MySQL 作为 Django 主数据库，不再包含 SQLite 配置或本地数据库文件。连接参数来自 `.env` 中的 `DB_*` 配置，Django 通过 PyMySQL 连接 MySQL，无需编译或额外安装 `mysqlclient`。
 
-```text
-db.sqlite3
+推荐的数据库字符集和排序规则：
+
+```sql
+CREATE DATABASE django_quantity
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_0900_ai_ci;
 ```
 
-SQLite 适合：
+`utf8mb4` 可以完整保存中文、特殊符号和 Emoji。MySQL 5.7 没有 `utf8mb4_0900_ai_ci`，若必须使用旧版本，可改成 `utf8mb4_unicode_ci`，但本项目建议使用 MySQL 8.0 或更高版本。
 
-- 本地开发；
-- 功能演示；
-- 小规模单机使用；
-- 无需额外安装数据库服务的场景。
-
-不要在 Django 正在写入数据时直接复制 SQLite 文件作为备份，建议先停止服务。
-
-### 12.2 使用 MySQL 作为 Django 主数据库
-
-项目设置中预留了 MySQL 主库配置。Django MySQL 后端需要兼容驱动；当前 `requirements.txt` 中的 PyMySQL 主要用于旧库迁移，如果要把 MySQL 作为 Django 主库，建议额外安装 `mysqlclient`：
+### 12.2 初始化与检查
 
 ```bash
-.venv/bin/python -m pip install mysqlclient
-```
-
-然后设置：
-
-```bash
-export DATABASE_URL=mysql://
-export DB_NAME=quantity
-export DB_USER=quantity
-export DB_PASSWORD='请替换为真实密码'
-export DB_HOST=127.0.0.1
-export DB_PORT=3306
 .venv/bin/python manage.py migrate
+.venv/bin/python manage.py check
+.venv/bin/python manage.py showmigrations
 ```
 
-注意：当前代码只使用 `DATABASE_URL` 判断是否启用 MySQL，不会自动解析 URL 中的账号、密码或数据库名，实际连接信息以 `DB_*` 变量为准。
-
-切换数据库前必须先做好 SQLite 和 `media/` 备份，并验证迁移结果。
+如果数据库连接失败，先确认 MySQL 服务已启动，再检查 `.env` 中的 `DB_NAME`、`DB_USER`、`DB_PASSWORD`、`DB_HOST` 和 `DB_PORT`。生产环境不要使用 `root`，应创建仅拥有该业务数据库所需权限的独立账号。
 
 ## 十三、迁移旧版 MySQL 数据
 
@@ -660,14 +666,25 @@ export DJANGO_ALLOWED_HOSTS='example.com,www.example.com'
 
 ## 十九、备份与恢复
 
-### 19.1 SQLite 备份
+### 19.1 MySQL 备份
 
-先停止 Django 服务，再执行：
+使用 `mysqldump` 生成一致性备份。`--password` 会在执行时交互询问密码：
 
 ```bash
 mkdir -p backups
-cp db.sqlite3 "backups/db-$(date +%Y%m%d-%H%M%S).sqlite3"
+mysqldump --host=127.0.0.1 --port=3306 --user=root --password \
+  --single-transaction --routines --triggers django_quantity \
+  > "backups/django_quantity-$(date +%Y%m%d-%H%M%S).sql"
 ```
+
+恢复前应停止 Django 服务并先备份故障现场，再执行：
+
+```bash
+mysql --host=127.0.0.1 --port=3306 --user=root --password \
+  django_quantity < backups/要恢复的备份文件.sql
+```
+
+生产环境建议使用具有备份权限的专用 MySQL 账号，并把备份加密后保存到另一台设备或受控存储中。
 
 ### 19.2 支撑材料备份
 
@@ -679,7 +696,7 @@ tar -czf "backups/media-$(date +%Y%m%d-%H%M%S).tar.gz" media/
 
 1. 停止应用服务。
 2. 备份当前故障现场，避免覆盖后无法排查。
-3. 恢复数据库文件或 MySQL 备份。
+3. 恢复 MySQL 备份。
 4. 恢复与数据库同一时间点的 `media/`。
 5. 执行 `manage.py check` 和必要的迁移。
 6. 启动后抽查用户、申请、审核历史和材料下载。
@@ -702,7 +719,7 @@ python3 -m venv .venv
 
 如果 `.venv` 已存在且损坏，应先把旧虚拟环境移出项目或删除后再创建。
 
-### 20.2 出现 `no such table`
+### 20.2 出现 `Table ... doesn't exist`
 
 原因：数据库尚未执行迁移，或者启动时使用了错误数据库。
 
@@ -713,7 +730,7 @@ python3 -m venv .venv
 .venv/bin/python manage.py showmigrations
 ```
 
-同时检查 `DATABASE_URL` 和 `DB_*` 环境变量。
+同时检查 `.env` 是否存在，以及 `DB_*` 环境变量是否指向正确的 MySQL 数据库。
 
 ### 20.3 登录后页面返回 403
 
@@ -788,7 +805,7 @@ lsof -nP -iTCP:8000 -sTCP:LISTEN
 - `runserver` 仅用于开发。
 - 旧系统材料 URL 不等于真实文件。
 - 作废记录保留在数据库中，但当前普通列表默认不展示作废数据。
-- SQLite 更适合本地或小规模使用，较大并发建议迁移到 MySQL 或 PostgreSQL。
+- 当前项目以 MySQL 为唯一主数据库，本地开发和生产部署都必须先准备可访问的 MySQL 服务。
 
 ## 许可证
 
