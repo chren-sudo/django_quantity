@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}登录｜综合素质测评系统{% endblock %}
+{% block guest_content %}
+<div class="login-page">
+  <section class="login-visual">
+    <div class="login-copy">
+      <span class="eyebrow">HONGHE UNIVERSITY</span>
+      <h1>让每一份成长<br>都有清晰的刻度</h1>
+      <p>综合素质测评申请、班级统计与分级审核，一套系统完成。</p>
+      <div class="feature-row"><span>申请</span><i></i><span>审核</span><i></i><span>统计</span></div>
+    </div>
+  </section>
+  <section class="login-panel">
+    <form method="post" class="login-card">
+      {% csrf_token %}
+      <div class="brand login-brand"><span class="brand-mark">Q</span><span><strong>综合测评</strong><small>Quantity</small></span></div>
+      <h2>欢迎回来</h2>
+      <p class="muted">请输入学号、工号或管理员账号</p>
+      {% if form.non_field_errors %}<div class="alert alert-error">账号或密码不正确，请重新输入。</div>{% endif %}
+      <label for="id_username">账号</label>
+      <input class="form-control" type="text" name="username" autofocus required id="id_username" placeholder="学号 / 工号">
+      <label for="id_password">密码</label>
+      <input class="form-control" type="password" name="password" required id="id_password" placeholder="请输入密码">
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button class="button button-primary button-block" type="submit">登录系统</button>
+      <div class="login-tip">本地演示账号请查看项目 README</div>
+    </form>
+  </section>
+</div>
+{% endblock %}
+

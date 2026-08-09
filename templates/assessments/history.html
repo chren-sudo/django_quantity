@@ -1,0 +1,9 @@
+{% if assessment %}
+<section class="card history-card">
+  <div class="card-header"><div><span class="eyebrow">AUDIT TRAIL</span><h2>申请与审核历史</h2></div><span class="muted">共 {{ revisions|length }} 个版本</span></div>
+  <div class="history-timeline">
+    {% for revision in revisions %}<article><span class="history-dot submission">{{ revision.version }}</span><div><strong>提交第 {{ revision.version }} 版</strong><small>{{ revision.created_at|date:'Y-m-d H:i' }} · {{ revision.submitted_by.display_name|default:'原系统迁移' }}</small><p>总分 {{ revision.snapshot.total_score|default:'0' }} 分{% if revision.snapshot.material_name %} · 包含支撑材料{% endif %}</p></div></article>{% empty %}<div class="empty">暂无提交历史。</div>{% endfor %}
+    {% for record in review_records %}<article><span class="history-dot review">✓</span><div><strong>{{ record.get_status_display }}</strong><small>{{ record.created_at|date:'Y-m-d H:i' }} · {{ record.reviewer.display_name|default:'原系统审核' }}</small><p>{{ record.comment|default:'未填写审核意见' }}</p></div></article>{% endfor %}
+  </div>
+</section>
+{% endif %}

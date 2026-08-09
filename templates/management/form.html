@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}后台管理{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">{{ eyebrow }}</span><h1>{{ title }}</h1>{% if form_note %}<p>{{ form_note }}</p>{% endif %}</div><div class="heading-actions">{% if extra_action_url %}<a class="button button-secondary" href="{% url extra_action_url %}">{{ extra_action_label }}</a>{% endif %}<a class="button button-secondary" href="javascript:history.back()">返回</a></div></div>
+<section class="card management-form-card"><form method="post"{% if multipart %} enctype="multipart/form-data"{% endif %} class="stack-form management-form">{% csrf_token %}{{ form.as_p }}<div class="form-actions"><button class="button button-primary" type="submit">{{ submit_label|default:'保存' }}</button><a class="button button-secondary" href="javascript:history.back()">取消</a></div></form>{% if result_rows %}<div class="import-results"><h2>导入结果</h2><div class="table-wrap"><table><thead><tr><th>行号</th><th>账号</th><th>结果</th></tr></thead><tbody>{% for row in result_rows %}<tr><td>{{ row.row }}</td><td>{{ row.username|default:'—' }}</td><td class="{% if row.success %}success-text{% else %}danger-text{% endif %}">{{ row.message }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}</section>
+{% endblock %}

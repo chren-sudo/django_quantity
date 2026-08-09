@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}班级量化{% endblock %}
+{% block page_title %}班级量化{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">CLASS OVERVIEW</span><h1>班级量化情况</h1><p>查看权限范围内同学的申请分数与审核状态。</p></div></div>
+<section class="card"><form method="get" class="filter-bar"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="搜索学号或姓名"><select class="form-select" name="status"><option value="">全部状态</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="button button-primary">筛选</button><a class="button button-secondary" href="{% url 'assessments:class_list' %}">重置</a></form>
+  {% include "assessments/assessment_table.html" with review_mode=False %}
+</section>
+{% endblock %}

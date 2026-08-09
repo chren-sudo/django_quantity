@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}个人中心{% endblock %}
+{% block page_title %}个人中心{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">ACCOUNT</span><h1>个人资料</h1><p>管理基本联系方式和登录密码。</p></div></div>
+<div class="two-column">
+  <section class="card profile-summary">
+    <div class="avatar avatar-large">{{ user.display_name|slice:':1' }}</div>
+    <h2>{{ user.display_name }}</h2><p class="muted">{{ user.username }}</p>
+    <dl class="detail-list"><div><dt>所属机构</dt><dd>{{ user.department.full_name|default:'未分配' }}</dd></div><div><dt>数据范围</dt><dd>{{ user.get_data_scope_display }}</dd></div></dl>
+    <a class="button button-secondary" href="{% url 'accounts:password_change' %}">修改密码</a>
+  </section>
+  <section class="card">
+    <h2>编辑资料</h2>
+    <form method="post" class="stack-form">{% csrf_token %}{{ form.as_p }}<button class="button button-primary" type="submit">保存资料</button></form>
+  </section>
+</div>
+{% endblock %}
+

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}角色权限{% endblock %}
+{% block page_title %}后台管理 · 角色权限{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">ROLE & PERMISSIONS</span><h1>角色权限</h1><p>角色决定可以进入哪些功能，数据范围仍由用户单独设置。</p></div>{% if perms.auth.add_group %}<a class="button button-primary" href="{% url 'management:role_create' %}">＋ 新增角色</a>{% endif %}</div>
+<section class="card"><div class="role-cards">{% for item in roles %}<article class="role-card"><div class="role-card-head"><span class="management-icon violet">◆</span><div><h2>{{ item.name }}</h2><p>系统功能权限组合</p></div></div><div class="role-metrics"><span><b>{{ item.user_count }}</b> 个成员</span><span><b>{{ item.permission_count }}</b> 项权限</span></div><div class="role-actions">{% if perms.auth.change_group %}<a class="button button-secondary" href="{% url 'management:role_edit' item.pk %}">编辑权限</a>{% endif %}{% if perms.auth.delete_group %}<form method="post" action="{% url 'management:role_delete' item.pk %}" onsubmit="return confirm('确定删除这个空角色吗？')">{% csrf_token %}<button class="button button-danger">删除</button></form>{% endif %}</div></article>{% empty %}<div class="empty">暂无角色。</div>{% endfor %}</div></section>
+{% endblock %}

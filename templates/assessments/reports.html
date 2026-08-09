@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}量化统计{% endblock %}
+{% block page_title %}量化统计{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">ASSESSMENT REPORTS</span><h1>量化统计分析</h1><p>所有数字均按当前账号的数据权限范围实时汇总。</p></div><div class="heading-actions"><a class="button button-secondary" href="{% url 'assessments:review_list' %}">返回审核</a>{% if can_export %}<a class="button button-primary" href="{% url 'assessments:export' %}">导出 Excel</a>{% endif %}</div></div>
+<div class="report-stats">
+  <article><small>申请总数</small><strong>{{ summary.total|default:0 }}</strong></article>
+  <article><small>待审核</small><strong class="amber-text">{{ summary.pending|default:0 }}</strong></article>
+  <article><small>已通过</small><strong class="success-text">{{ summary.approved|default:0 }}</strong></article>
+  <article><small>已驳回</small><strong class="danger-text">{{ summary.rejected|default:0 }}</strong></article>
+  <article><small>平均分</small><strong>{{ summary.average|default:0|floatformat:1 }}</strong></article>
+  <article><small>最高 / 最低</small><strong>{{ summary.highest|default:0|floatformat:0 }} / {{ summary.lowest|default:0|floatformat:0 }}</strong></article>
+</div>
+<section class="card"><div class="card-header"><div><span class="eyebrow">BY ORGANIZATION</span><h2>按机构汇总</h2></div></div><div class="table-wrap"><table><thead><tr><th>机构</th><th>申请数</th><th>待审核</th><th>已通过</th><th>已驳回</th><th>平均分</th><th>通过率</th></tr></thead><tbody>{% for row in department_rows %}<tr><td><strong>{{ row.user__department__name|default:'未分配' }}</strong></td><td>{{ row.total }}</td><td>{{ row.pending }}</td><td>{{ row.approved }}</td><td>{{ row.rejected }}</td><td>{{ row.average|default:0|floatformat:1 }}</td><td>{% widthratio row.approved row.total 100 %}%</td></tr>{% empty %}<tr><td colspan="7"><div class="empty">当前范围暂无量化数据。</div></td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

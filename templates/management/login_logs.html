@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}登录日志{% endblock %}
+{% block page_title %}后台管理 · 登录日志{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">LOGIN AUDIT</span><h1>登录日志</h1><p>查看登录成功、失败和退出记录。</p></div></div>
+<section class="card"><form method="get" class="filter-bar log-filter"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="搜索账号或 IP 地址"><select class="form-select" name="result"><option value="">全部结果</option>{% for value,label in result_choices %}<option value="{{ value }}" {% if request.GET.result == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="button button-primary">筛选</button><a class="button button-secondary" href="{% url 'management:login_logs' %}">重置</a></form><div class="table-wrap"><table><thead><tr><th>访问时间</th><th>登录账号</th><th>登录结果</th><th>IP 地址</th><th>客户端</th><th>说明</th></tr></thead><tbody>{% for item in page_obj %}<tr><td>{{ item.created_at|date:'Y-m-d H:i:s' }}</td><td><strong>{{ item.username|default:'—' }}</strong></td><td><span class="status status-{% if item.result == 'success' %}approved{% elif item.result == 'failed' %}rejected{% else %}pending{% endif %}">{{ item.get_result_display }}</span></td><td>{{ item.ip_address|default:'—' }}</td><td class="log-detail">{{ item.user_agent|default:'—' }}</td><td>{{ item.message|default:'—' }}</td></tr>{% empty %}<tr><td colspan="6"><div class="empty">暂无登录日志。</div></td></tr>{% endfor %}</tbody></table></div>{% include 'pagination.html' %}</section>
+{% endblock %}

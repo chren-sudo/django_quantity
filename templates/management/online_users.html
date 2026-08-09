@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}在线用户{% endblock %}
+{% block page_title %}后台管理 · 在线用户{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">ONLINE SESSIONS</span><h1>在线用户</h1><p>查看当前有效登录会话，并在权限范围内强制下线。</p></div></div>
+<section class="card"><div class="card-header"><div><span class="eyebrow">ACTIVE SESSIONS</span><h2>有效会话 {{ sessions|length }} 个</h2></div></div><div class="table-wrap"><table><thead><tr><th>登录账号</th><th>用户姓名</th><th>所属机构</th><th>会话标识</th><th>有效期至</th><th>状态</th><th>操作</th></tr></thead><tbody>{% for item in sessions %}<tr><td><strong>{{ item.user.username }}</strong></td><td>{{ item.user.display_name }}</td><td>{{ item.user.department.name|default:'未分配' }}</td><td><code>{{ item.key|slice:':12' }}…</code></td><td>{{ item.expire_date|date:'Y-m-d H:i:s' }}</td><td>{% if item.is_current %}<span class="status status-approved">当前会话</span>{% else %}<span class="status status-pending">在线</span>{% endif %}</td><td>{% if perms.sessions.delete_session and not item.is_current %}<form method="post" action="{% url 'management:terminate_session' item.key %}">{% csrf_token %}<button class="link-button danger" type="submit">强制下线</button></form>{% else %}<span class="muted">—</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="7"><div class="empty">当前权限范围内暂无有效会话。</div></td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}我的量化申请{% endblock %}
+{% block page_title %}量化申请{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">APPLICATION</span><h1>我的量化申请</h1><p>填写各项得分和对应依据，总分由系统自动计算。</p></div>{% if assessment %}<span class="status status-{{ assessment.status }} large">{{ assessment.get_status_display }}</span>{% endif %}</div>
+{% if locked %}<div class="alert alert-success">申请已经审核通过，内容已锁定。如需更正，请联系审核人员。</div>{% elif assessment.status == 'rejected' %}<div class="alert alert-error"><strong>审核意见：</strong>{{ assessment.review_comment }}。修改后重新提交会回到“待审核”。</div>{% endif %}
+<form method="post" enctype="multipart/form-data" id="assessmentForm">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="score-layout">
+    <div class="score-sections">
+      <section class="card score-section"><div class="section-number">01</div><div class="score-body"><div class="score-title"><div><h2>思想道德素质</h2><p>入党申请、学生工作、志愿服务等</p></div><div class="score-input">{{ form.moral_score }}<span>/ 10</span></div></div><label>{{ form.moral_reason.label }}</label>{{ form.moral_reason }}{{ form.moral_score.errors }}{{ form.moral_reason.errors }}</div></section>
+      <section class="card score-section"><div class="section-number">02</div><div class="score-body"><div class="score-title"><div><h2>科学文化</h2><p>建议按“平均绩点 ÷ 4.0 × 70”计算</p></div><div class="score-input">{{ form.culture_score }}<span>/ 70</span></div></div><label>{{ form.culture_reason.label }}</label>{{ form.culture_reason }}{{ form.culture_score.errors }}{{ form.culture_reason.errors }}</div></section>
+      <section class="card score-section"><div class="section-number">03</div><div class="score-body"><div class="score-title"><div><h2>身心素质健康</h2><p>体育课程、竞赛和健康活动等</p></div><div class="score-input">{{ form.health_score }}<span>/ 10</span></div></div><label>{{ form.health_reason.label }}</label>{{ form.health_reason }}{{ form.health_score.errors }}{{ form.health_reason.errors }}</div></section>
+      <section class="card score-section"><div class="section-number">04</div><div class="score-body"><div class="score-title"><div><h2>实践能力与创新素质</h2><p>证书、竞赛、科研和创新实践等</p></div><div class="score-input">{{ form.practice_score }}<span>/ 10</span></div></div><label>{{ form.practice_reason.label }}</label>{{ form.practice_reason }}{{ form.practice_score.errors }}{{ form.practice_reason.errors }}</div></section>
+      <section class="card score-section"><div class="section-number">05</div><div class="score-body"><div class="score-title"><div><h2>其他加分项</h2><p>社团活动及其他符合规定的加分</p></div><div class="score-input">{{ form.other_score }}<span>/ 15</span></div></div><label>{{ form.other_reason.label }}</label>{{ form.other_reason }}{{ form.other_score.errors }}{{ form.other_reason.errors }}</div></section>
+    </div>
+    <aside class="application-aside">
+      <section class="total-card"><span>申请总分</span><strong id="liveTotal">{{ assessment.total_score|default:'0.00' }}</strong><small>分</small><div class="total-bar"><i id="totalBar"></i></div><p>最高 115 分，最终以审核结果为准</p></section>
+      <section class="card upload-card">
+        <div class="upload-card-heading"><span class="upload-heading-icon" aria-hidden="true">↥</span><div><h3>支撑材料</h3><p>ZIP、PDF、Word 或图片，最大 50MB</p></div></div>
+        {% if assessment.material %}
+          <div class="current-material">
+            <span class="current-material-icon" aria-hidden="true">▤</span>
+            <span class="current-material-copy"><small>当前材料</small><strong title="{{ assessment.material_filename }}">{{ assessment.material_filename }}</strong></span>
+            <a href="{% url 'assessments:material' assessment.pk %}">下载</a>
+          </div>
+        {% elif assessment.legacy_material_url %}
+          <span class="legacy-note">原系统只保留了材料地址，文件本体尚未迁移。</span>
+        {% endif %}
+        {% if locked %}
+          <div class="material-locked-note"><span aria-hidden="true">✓</span><p><strong>材料已锁定</strong><small>申请审核通过后不能再替换，如需修改请联系审核人员。</small></p></div>
+        {% else %}
+          {% if assessment.material %}<label class="material-remove" for="{{ form.clear_material.id_for_label }}">{{ form.clear_material }}<span>移除当前材料</span></label>{% endif %}
+          <label class="material-picker" for="{{ form.material.id_for_label }}">
+            {{ form.material }}
+            <span class="material-picker-icon" aria-hidden="true">＋</span>
+            <span class="material-picker-copy"><strong>{% if assessment.material %}选择新文件替换{% else %}选择支撑材料{% endif %}</strong><small data-file-name>点击浏览本机文件</small></span>
+          </label>
+          {{ form.material.errors }}{{ form.clear_material.errors }}
+          <div class="upload-hint"><span>支持 7 种常用格式</span><span>单个文件 ≤ 50MB</span></div>
+        {% endif %}
+      </section>
+      <button class="button button-primary button-block" type="submit" {% if locked %}disabled{% endif %}>{% if assessment %}保存并重新提交{% else %}提交申请{% endif %}</button>
+    </aside>
+  </div>
+</form>
+{% include "assessments/history.html" %}
+{% endblock %}

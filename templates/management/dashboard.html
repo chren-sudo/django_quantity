@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}后台管理概览{% endblock %}
+{% block page_title %}后台管理{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">SYSTEM MANAGEMENT</span><h1>后台管理概览</h1><p>用户、组织、权限、公告和审计功能都已整合到当前界面。</p></div>{% if user.is_staff %}<a class="button button-secondary" href="{% url 'admin:index' %}">应急管理入口</a>{% endif %}</div>
+<div class="management-stats">
+  {% if perms.accounts.view_user %}<a href="{% url 'management:user_list' %}" class="management-stat"><span class="management-icon blue">♟</span><div><small>用户总数</small><strong>{{ user_count }}</strong><em>{{ active_user_count }} 个已启用</em></div></a>{% endif %}
+  {% if perms.organizations.view_department %}<a href="{% url 'management:department_list' %}" class="management-stat"><span class="management-icon violet">⌂</span><div><small>组织机构</small><strong>{{ department_count }}</strong><em>学校、学院与班级</em></div></a>{% endif %}
+  {% if perms.auth.view_group %}<a href="{% url 'management:role_list' %}" class="management-stat"><span class="management-icon amber">◆</span><div><small>角色数量</small><strong>{{ role_count }}</strong><em>控制功能权限</em></div></a>{% endif %}
+  {% if perms.notices.view_notice %}<a href="{% url 'management:notice_list' %}" class="management-stat"><span class="management-icon green">◫</span><div><small>通知公告</small><strong>{{ notice_count }}</strong><em>面向全体用户发布</em></div></a>{% endif %}
+</div>
+<div class="management-grid">
+  <section class="card quick-actions"><div class="card-header"><div><span class="eyebrow">QUICK ACTIONS</span><h2>快捷操作</h2></div></div><div class="action-grid">
+    {% if perms.accounts.add_user %}<a href="{% url 'management:user_create' %}"><span>＋</span><strong>新增用户</strong><small>创建学生或工作人员账号</small></a>{% endif %}
+    {% if perms.organizations.add_department %}<a href="{% url 'management:department_create' %}"><span>⌂</span><strong>新增机构</strong><small>添加学院、专业或班级</small></a>{% endif %}
+    {% if perms.auth.add_group %}<a href="{% url 'management:role_create' %}"><span>◆</span><strong>新增角色</strong><small>组合系统功能权限</small></a>{% endif %}
+    {% if perms.notices.add_notice %}<a href="{% url 'management:notice_create' %}"><span>✎</span><strong>发布公告</strong><small>向系统用户发布消息</small></a>{% endif %}
+  </div></section>
+  <section class="card"><div class="card-header"><div><span class="eyebrow">LATEST USERS</span><h2>最近用户</h2></div><a href="{% url 'management:user_list' %}">查看全部</a></div><div class="simple-list">
+    {% for item in recent_users %}{% if perms.accounts.change_user %}<a href="{% url 'management:user_edit' item.pk %}">{% else %}<div class="simple-list-row">{% endif %}<span class="avatar">{{ item.display_name|slice:':1' }}</span><span class="grow"><strong>{{ item.display_name }}</strong><small>{{ item.username }} · {{ item.department.name|default:'未分配机构' }}</small></span><span class="status {% if item.is_active %}status-approved{% else %}status-rejected{% endif %}">{% if item.is_active %}启用{% else %}停用{% endif %}</span>{% if perms.accounts.change_user %}</a>{% else %}</div>{% endif %}{% empty %}<div class="empty">暂无用户</div>{% endfor %}
+  </div></section>
+</div>
+{% endblock %}

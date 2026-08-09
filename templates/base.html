@@ -1,0 +1,70 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}综合素质测评系统{% endblock %}</title>
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/assessments.css' %}">
+  <link rel="stylesheet" href="{% static 'css/management.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="{% url 'dashboard' %}">
+        <span class="brand-mark">Q</span>
+        <span><strong>综合测评</strong><small>Quantity</small></span>
+      </a>
+      <nav class="nav-list">
+        <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><span>⌂</span>工作台</a>
+        <div class="nav-label">量化管理</div>
+        <a href="{% url 'assessments:mine' %}" class="{% if request.resolver_match.url_name == 'mine' %}active{% endif %}"><span>✎</span>我的申请</a>
+        {% if perms.assessments.view_class_assessments %}<a href="{% url 'assessments:class_list' %}" class="{% if request.resolver_match.url_name == 'class_list' %}active{% endif %}"><span>▤</span>班级量化</a>{% endif %}
+        {% if can_review %}
+          <a href="{% url 'assessments:review_list' %}" class="{% if request.resolver_match.url_name == 'review_list' or request.resolver_match.url_name == 'review' %}active{% endif %}"><span>✓</span>量化审核</a>
+        {% endif %}
+        {% if perms.assessments.view_class_assessments %}<a href="{% url 'assessments:reports' %}" class="{% if request.resolver_match.url_name == 'reports' %}active{% endif %}"><span>▥</span>统计分析</a>{% endif %}
+        <div class="nav-label">系统</div>
+        <a href="{% url 'notices:list' %}"><span>◉</span>通知公告</a>
+        <a href="{% url 'accounts:profile' %}"><span>♙</span>个人中心</a>
+        {% if perms.accounts.view_user or perms.organizations.view_department or perms.auth.view_group or perms.notices.view_notice or perms.system_management.view_operationlog or perms.system_management.view_loginlog or perms.sessions.view_session %}
+          <div class="nav-label">后台管理</div>
+          <a href="{% url 'management:home' %}" class="{% if request.resolver_match.namespace == 'management' and request.resolver_match.url_name == 'home' %}active{% endif %}"><span>⌘</span>管理概览</a>
+          {% if perms.accounts.view_user %}<a href="{% url 'management:user_list' %}" class="{% if request.resolver_match.namespace == 'management' and 'user' in request.resolver_match.url_name %}active{% endif %}"><span>♟</span>用户管理</a>{% endif %}
+          {% if perms.organizations.view_department %}<a href="{% url 'management:department_list' %}" class="{% if request.resolver_match.namespace == 'management' and 'department' in request.resolver_match.url_name %}active{% endif %}"><span>⌂</span>组织机构</a>{% endif %}
+          {% if perms.auth.view_group %}<a href="{% url 'management:role_list' %}" class="{% if request.resolver_match.namespace == 'management' and 'role' in request.resolver_match.url_name %}active{% endif %}"><span>◆</span>角色权限</a>{% endif %}
+          {% if perms.notices.view_notice %}<a href="{% url 'management:notice_list' %}" class="{% if request.resolver_match.namespace == 'management' and 'notice' in request.resolver_match.url_name %}active{% endif %}"><span>◫</span>公告管理</a>{% endif %}
+          {% if perms.system_management.view_operationlog %}<a href="{% url 'management:operation_logs' %}" class="{% if request.resolver_match.url_name == 'operation_logs' %}active{% endif %}"><span>≡</span>操作日志</a>{% endif %}
+          {% if perms.system_management.view_loginlog %}<a href="{% url 'management:login_logs' %}" class="{% if request.resolver_match.url_name == 'login_logs' %}active{% endif %}"><span>◎</span>登录日志</a>{% endif %}
+          {% if perms.sessions.view_session %}<a href="{% url 'management:online_users' %}" class="{% if request.resolver_match.url_name == 'online_users' %}active{% endif %}"><span>◌</span>在线用户</a>{% endif %}
+        {% endif %}
+      </nav>
+      <div class="sidebar-user">
+        <div class="avatar">{{ user.display_name|slice:':1' }}</div>
+        <div><strong>{{ user.display_name }}</strong><small>{{ user.username }}</small></div>
+      </div>
+    </aside>
+    <div class="main-panel">
+      <header class="topbar">
+        <button type="button" class="menu-button" id="menuButton" aria-label="打开菜单">☰</button>
+        <div class="topbar-title">{% block page_title %}综合素质测评管理系统{% endblock %}</div>
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="text-button" type="submit">退出登录</button></form>
+      </header>
+      <main class="content">
+        {% if messages %}
+          <div class="message-stack">{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}</div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+{% else %}
+  {% block guest_content %}{% endblock %}
+{% endif %}
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

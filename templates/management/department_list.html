@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}组织机构{% endblock %}
+{% block page_title %}后台管理 · 组织机构{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">ORGANIZATION</span><h1>组织机构</h1><p>维护学校、学院、专业和班级的上下级关系。</p></div>{% if perms.organizations.add_department %}<a class="button button-primary" href="{% url 'management:department_create' %}">＋ 新增机构</a>{% endif %}</div>
+<section class="card"><div class="table-wrap"><table><thead><tr><th>机构名称</th><th>上级机构</th><th>负责人</th><th>用户数</th><th>顺序</th><th>状态</th><th>操作</th></tr></thead><tbody>{% for item in departments %}<tr><td><strong>{{ item.name }}</strong><small>{{ item.full_name }}</small></td><td>{{ item.parent.name|default:'顶级机构' }}</td><td>{{ item.leader|default:'—' }}</td><td>{{ item.user_count }}</td><td>{{ item.order }}</td><td><span class="status {% if item.is_active %}status-approved{% else %}status-rejected{% endif %}">{% if item.is_active %}启用{% else %}停用{% endif %}</span></td><td><div class="row-actions">{% if perms.organizations.change_department %}<a href="{% url 'management:department_edit' item.pk %}">编辑</a>{% endif %}{% if perms.organizations.delete_department %}<form method="post" action="{% url 'management:department_delete' item.pk %}" onsubmit="return confirm('确定删除这个空机构吗？')">{% csrf_token %}<button class="link-button danger">删除</button></form>{% endif %}</div></td></tr>{% empty %}<tr><td colspan="7"><div class="empty">暂无机构。</div></td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

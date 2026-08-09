@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}审核申请{% endblock %}
+{% block page_title %}量化审核{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">REVIEW</span><h1>审核 {{ assessment.user.display_name }} 的申请</h1><p>{{ assessment.user.username }} · {{ assessment.user.department.full_name|default:'未分配' }}</p></div><a class="button button-secondary" href="{% url 'assessments:review_list' %}">返回列表</a></div>
+<div class="review-layout"><section class="card"><div class="review-score"><span>申请总分</span><strong>{{ assessment.total_score }}</strong></div><div class="review-items"><article><span>思想道德 · {{ assessment.moral_score }}/10</span><p>{{ assessment.moral_reason }}</p></article><article><span>科学文化 · {{ assessment.culture_score }}/70</span><p>{{ assessment.culture_reason }}</p></article><article><span>身心健康 · {{ assessment.health_score }}/10</span><p>{{ assessment.health_reason }}</p></article><article><span>实践创新 · {{ assessment.practice_score }}/10</span><p>{{ assessment.practice_reason }}</p></article><article><span>其他加分 · {{ assessment.other_score }}/15</span><p>{{ assessment.other_reason }}</p></article></div>{% if assessment.material %}<a class="button button-secondary" href="{% url 'assessments:material' assessment.pk %}">下载支撑材料</a>{% elif assessment.legacy_material_url %}<div class="legacy-note">原系统仅保存了材料地址，数据库中没有文件本体。</div>{% endif %}</section><aside class="card review-panel"><h2>审核决定</h2><p class="muted">请选择通过或驳回，并填写审核意见。</p><form method="post" class="stack-form">{% csrf_token %}{{ form.as_p }}<button class="button button-primary button-block" type="submit">确认审核</button></form></aside></div>
+{% include "assessments/history.html" %}
+{% endblock %}

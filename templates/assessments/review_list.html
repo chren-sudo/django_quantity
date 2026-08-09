@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}量化审核{% endblock %}
+{% block page_title %}量化审核{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">REVIEW CENTER</span><h1>量化审核</h1><p>按权限范围审核申请，所有结果都由服务器保存。</p></div><div class="heading-actions"><a class="button button-secondary" href="{% url 'assessments:reports' %}">统计分析</a>{% if can_export %}<a class="button button-secondary" href="{% url 'assessments:export' %}?{{ request.GET.urlencode }}">导出 Excel</a>{% endif %}</div></div>
+<section class="card review-list"><form method="get" class="filter-bar"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="搜索学号或姓名"><select class="form-select" name="department"><option value="">全部机构</option>{% for department in departments %}<option value="{{ department.pk }}" {% if request.GET.department == department.pk|stringformat:'s' %}selected{% endif %}>{{ department.full_name }}</option>{% endfor %}</select><select class="form-select" name="status"><option value="">全部状态</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="button button-primary">筛选</button><a class="button button-secondary" href="{% url 'assessments:review_list' %}">重置</a></form>
+  <form method="post" action="{% url 'assessments:batch_review' %}" class="batch-review-form">{% csrf_token %}<div class="batch-toolbar"><span><strong>批量审核</strong><small data-selected-count>请选择当前页申请</small></span><select class="form-select" name="status"><option value="approved">批量通过</option><option value="rejected">批量驳回</option></select><input class="form-control" name="review_comment" required placeholder="填写统一审核意见"><button class="button button-primary" type="submit">确认批量审核</button></div>{% include "assessments/assessment_table.html" with review_mode=True %}</form>
+</section>
+{% endblock %}

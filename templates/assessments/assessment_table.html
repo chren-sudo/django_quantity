@@ -1,0 +1,57 @@
+<div class="table-wrap assessment-table-wrap">
+  <table>
+    <thead><tr>
+      {% if review_mode %}<th class="select-column"><input type="checkbox" data-select-all aria-label="全选当前页"></th>{% endif %}
+      <th><a class="sort-link" href="?{% if sort_query %}{{ sort_query }}&{% endif %}sort=username&order={% if current_sort == 'username' and current_order == 'asc' %}desc{% else %}asc{% endif %}">学生</a></th>
+      <th><a class="sort-link" href="?{% if sort_query %}{{ sort_query }}&{% endif %}sort=department&order={% if current_sort == 'department' and current_order == 'asc' %}desc{% else %}asc{% endif %}">所属机构</a></th>
+      <th><a class="sort-link" href="?{% if sort_query %}{{ sort_query }}&{% endif %}sort=moral&order={% if current_sort == 'moral' and current_order == 'asc' %}desc{% else %}asc{% endif %}">思想道德</a></th>
+      <th><a class="sort-link" href="?{% if sort_query %}{{ sort_query }}&{% endif %}sort=culture&order={% if current_sort == 'culture' and current_order == 'asc' %}desc{% else %}asc{% endif %}">科学文化</a></th>
+      <th><a class="sort-link" href="?{% if sort_query %}{{ sort_query }}&{% endif %}sort=health&order={% if current_sort == 'health' and current_order == 'asc' %}desc{% else %}asc{% endif %}">身心健康</a></th>
+      <th><a class="sort-link" href="?{% if sort_query %}{{ sort_query }}&{% endif %}sort=practice&order={% if current_sort == 'practice' and current_order == 'asc' %}desc{% else %}asc{% endif %}">实践创新</a></th>
+      <th><a class="sort-link" href="?{% if sort_query %}{{ sort_query }}&{% endif %}sort=other&order={% if current_sort == 'other' and current_order == 'asc' %}desc{% else %}asc{% endif %}">其他</a></th>
+      <th><a class="sort-link" href="?{% if sort_query %}{{ sort_query }}&{% endif %}sort=total&order={% if current_sort == 'total' and current_order == 'asc' %}desc{% else %}asc{% endif %}">总分</a></th>
+      <th><a class="sort-link" href="?{% if sort_query %}{{ sort_query }}&{% endif %}sort=status&order={% if current_sort == 'status' and current_order == 'asc' %}desc{% else %}asc{% endif %}">状态</a></th>
+      <th>操作</th>
+    </tr></thead>
+    <tbody>
+      {% for item in page_obj %}
+        <tr>
+          {% if review_mode %}<td class="select-column"><input type="checkbox" name="selected" value="{{ item.pk }}" aria-label="选择 {{ item.user.display_name }}"></td>{% endif %}
+          <td><strong>{{ item.user.display_name }}</strong><small>{{ item.user.username }}</small></td>
+          <td>{{ item.user.department.name|default:'未分配' }}</td>
+          <td>{{ item.moral_score|floatformat:0 }}</td>
+          <td>{{ item.culture_score|floatformat:0 }}</td>
+          <td>{{ item.health_score|floatformat:0 }}</td>
+          <td>{{ item.practice_score|floatformat:0 }}</td>
+          <td>{{ item.other_score|floatformat:0 }}</td>
+          <td><b class="score-emphasis">{{ item.total_score|floatformat:0 }}</b></td>
+          <td><span class="status status-{{ item.status }}">{{ item.get_status_display }}</span></td>
+          <td><div class="row-actions assessment-actions">
+            <button class="table-action detail-toggle" type="button" aria-expanded="false" aria-controls="assessment-detail-{{ item.pk }}"><span>详情</span><i aria-hidden="true">⌄</i></button>
+            {% if review_mode %}<a class="table-action" href="{% url 'assessments:review' item.pk %}">审核</a>{% endif %}
+            {% if review_mode and perms.assessments.archive_assessment %}<a class="table-action danger-text" href="{% url 'assessments:archive' item.pk %}">作废</a>{% endif %}
+          </div></td>
+        </tr>
+        <tr class="assessment-detail-row" id="assessment-detail-{{ item.pk }}" hidden>
+          <td colspan="{% if review_mode %}11{% else %}10{% endif %}">
+            <div class="assessment-detail-panel">
+              <div class="assessment-detail-heading"><div><span class="eyebrow">APPLICATION DETAILS</span><h3>{{ item.user.display_name }}的申请依据</h3></div><span class="status status-{{ item.status }}">{{ item.get_status_display }}</span></div>
+              <div class="assessment-detail-grid">
+                <article><span>01</span><div><b>思想道德 · {{ item.moral_score|floatformat:0 }} 分</b><p>{{ item.moral_reason|linebreaksbr }}</p></div></article>
+                <article><span>02</span><div><b>科学文化 · {{ item.culture_score|floatformat:0 }} 分</b><p>{{ item.culture_reason|linebreaksbr }}</p></div></article>
+                <article><span>03</span><div><b>身心健康 · {{ item.health_score|floatformat:0 }} 分</b><p>{{ item.health_reason|linebreaksbr }}</p></div></article>
+                <article><span>04</span><div><b>实践创新 · {{ item.practice_score|floatformat:0 }} 分</b><p>{{ item.practice_reason|linebreaksbr }}</p></div></article>
+                <article><span>05</span><div><b>其他加分 · {{ item.other_score|floatformat:0 }} 分</b><p>{{ item.other_reason|linebreaksbr }}</p></div></article>
+                {% if item.review_comment %}<article class="review-comment"><span>✓</span><div><b>最近审核意见</b><p>{{ item.review_comment|linebreaksbr }}</p></div></article>{% endif %}
+              </div>
+              {% if item.material %}<a class="detail-material-link" href="{% url 'assessments:material' item.pk %}">⇩ 下载支撑材料</a>{% elif item.legacy_material_url %}<span class="legacy-note">原系统只保留了材料地址，文件本体尚未迁移。</span>{% endif %}
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="{% if review_mode %}11{% else %}10{% endif %}"><div class="empty">没有符合条件的申请。</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "pagination.html" %}
